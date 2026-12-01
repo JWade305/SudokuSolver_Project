@@ -1,15 +1,15 @@
-# Sudoku puzzle generator - final model (V4)
+# Sudoku puzzle generator - final model
 # Hill climbing and simulated annealing change which cells are clues.
 # Difficulty is measured using guesses from the propagation solver.
-#
-# Improvements from the interim presentation (slides 9 and 10):
+
+# Improvements from the interim:
 # 1. Count moves for both search methods.
 # 2. Test a harder difficulty band (expert).
 # 3. Cache scores to avoid solving the same puzzle again.
 # 4. Repeat the experiment and save the results for tables and graphs.
 #
-# Run: python PuzzleGeneratorV4.py --band expert --method hc --verify
-# Test: python PuzzleGeneratorV4.py --experiment 100
+# Run: python PuzzleGeneratorFinal.py --band expert --method hc --verify
+# Test: python PuzzleGeneratorFinal.py --experiment 100
 
 import argparse
 import csv
@@ -29,7 +29,7 @@ BANDS = {
     "easy": (0, EASY_MAX),
     "medium": (EASY_MAX + 1, MEDIUM_MAX),
     "hard": (MEDIUM_MAX + 1, math.inf),
-    # New harder test: 150+ guesses. Hard still includes 61+ for comparison.
+    # New harder test: 150+ guesses. Hard still includes 61+.
     "expert": (150, math.inf),
 }
 
@@ -68,14 +68,14 @@ def is_unique(solution, clues):
 def rate(solution, clues):
     # Count how many guesses the solver needs to finish the puzzle.
     board = to_board(solution, clues)
-    # Keep interim guess counts so old and new bands are comparable.
+    # Keeps interim guess counts so old and new bands are comparable.
     if not prop.solve_sudoku(board, hidden_singles=False):
         raise RuntimeError("Could not score puzzle")
     return prop.guesses
 
 
 def band_of(score):
-    # Expert also counts as hard, but show the more specific label.
+    # Expert also counts as hard, but shows the more specific label.
     for name in ("expert", "easy", "medium", "hard"):
         lo, hi = BANDS[name]
         if lo <= score <= hi:
@@ -121,7 +121,7 @@ def neighbour(solution, clues, rng, cache=None):
         if cache is not None:
             cache.unique[frozenset(new)] = True
         return new
-    elif blanks:                                       # swap a clue with a blank cell
+    elif blanks:                                
         new.remove(rng.choice(list(clues)))
         new.add(rng.choice(blanks))
     if cache is None:
@@ -335,7 +335,6 @@ def experiment(n, seconds=20, bands=None, output="generator_results.csv"):
         for method in ("hc", "sa"):
             group = []
             for i in range(n):
-                # Use the same seeds for both methods for a fair comparison.
                 seed = 1000 + i
                 res = generate(band, method, seed, seconds)
                 row = {"seed": seed, "method": method}
@@ -357,7 +356,7 @@ def experiment(n, seconds=20, bands=None, output="generator_results.csv"):
             print(f"{band:<9} {method:<7} {hit_percent:7.1f} {mean_time:9.3f} "
                   f"{mean_moves:12.2f} {hit_moves:>13} {mean_accepted:10.2f}", flush=True)
 
-            # Save after each group so finished results are not lost.
+            # Save after each group.
             with open(output, "w", newline="") as f:
                 writer = csv.DictWriter(f, fieldnames=list(rows[0]))
                 writer.writeheader()
@@ -367,7 +366,7 @@ def experiment(n, seconds=20, bands=None, output="generator_results.csv"):
 
 
 def calibrate(n):
-    # Sample puzzles to help choose the difficulty cutoffs.
+    # Sample puzzles:
     if n <= 0:
         raise ValueError("Number of puzzles must be positive")
     rng = random.Random(7)
@@ -385,9 +384,8 @@ def calibrate(n):
     print(f"{n} puzzles; 33rd percentile = {scores[n // 3]}, 66th = {scores[2 * n // 3]}, max = {scores[-1]}")
 
 
-# Playable game
+# Playable game:
 def play(band):
-    # Play the generated puzzle in the terminal.
     print(f"Generating a {band} puzzle...")
     res = generate(band, "sa")
     board = res["puzzle"]
@@ -426,7 +424,7 @@ def play(band):
                 print("(That digit does not match the solution.)")
 
 
-# Command-line: reads what player types after "python PuzzleGeneratorV4.py"
+# Command-line: reads what player types after "python PuzzleGeneratorFinal.py"
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Sudoku puzzle generator (HC / SA)")
     ap.add_argument("--band", choices=list(BANDS))
