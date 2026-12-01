@@ -29,11 +29,11 @@ BANDS = {
     "easy": (0, EASY_MAX),
     "medium": (EASY_MAX + 1, MEDIUM_MAX),
     "hard": (MEDIUM_MAX + 1, math.inf),
-    # New harder test: 150+ guesses. Hard still includes 61+ for comparison.
+    # New harder test: 150+ guesses.
     "expert": (150, math.inf),
 }
 
-# How many clues the first puzzle is cut down to (starting point).
+# How many clues the first puzzle is cut down to.
 # The search can add or remove clues after that. 0 means "remove as many as possible".
 START_CLUES = {"easy": 38, "medium": 30, "hard": 0, "expert": 0}
 
