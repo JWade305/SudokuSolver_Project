@@ -1,5 +1,5 @@
 
-import PuzzleGenerator as generator
+import PuzzleGeneratorFinal as generator
 import backtrackerwithdiff as solver
 
 requested_difficulty = "hard"
